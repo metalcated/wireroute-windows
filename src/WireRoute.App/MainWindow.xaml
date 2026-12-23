@@ -276,8 +276,8 @@
                 </StackPanel>
             </Grid>
 
-            <ScrollViewer x:Name="ProfileDetailPanel" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
-                <StackPanel MaxWidth="900" Spacing="16">
+            <ScrollViewer x:Name="ProfileDetailPanel" MaxWidth="900" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
+                <StackPanel Spacing="16">
                     <Border Style="{StaticResource NordicCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <Grid ColumnSpacing="16" SizeChanged="ProfileHeader_SizeChanged">
