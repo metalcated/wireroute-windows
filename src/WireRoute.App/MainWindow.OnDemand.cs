@@ -97,6 +97,7 @@ public sealed partial class MainWindow
             var candidate = Profiles.FirstOrDefault(profile =>
                 profile.StoredProfile is not null
                 && !profile.IsManaged
+                && profile.InterfacePublicKey is not null
                 && localTunnelController.GetState(profile.StoredProfile.TunnelName) == LocalTunnelState.Inactive
                 && MatchesCurrentNetwork(profile));
             if (candidate is null)

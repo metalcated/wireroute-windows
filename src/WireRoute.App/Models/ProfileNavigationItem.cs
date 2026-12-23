@@ -20,7 +20,6 @@ public sealed class ProfileNavigationItem : INotifyPropertyChanged
         : this(profile, displayName: storedProfile.Name)
     {
         StoredProfile = storedProfile;
-        InterfacePublicKey = TryInterfacePublicKey(profile);
         Status = "Inactive";
         RoutingLabel = storedProfile.RouteMode == StoredTunnelRouteMode.Full ? "Full" : "Split";
     }
@@ -139,7 +138,7 @@ public sealed class ProfileNavigationItem : INotifyPropertyChanged
         _ => "Status unavailable",
     };
 
-    private static string? TryInterfacePublicKey(WireGuardProfile profile)
+    internal static string? TryInterfacePublicKey(WireGuardProfile profile)
     {
         try
         {

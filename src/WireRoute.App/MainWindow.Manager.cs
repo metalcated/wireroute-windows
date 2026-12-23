@@ -263,6 +263,8 @@ public sealed partial class MainWindow
             }
             else
             {
+                if (item.InterfacePublicKey is null)
+                    throw new InvalidOperationException(PrivateKeyError);
                 await localTunnelController.StartAsync(
                     item.StoredProfile,
                     appSettings.PersistentTunnelService,

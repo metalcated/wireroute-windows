@@ -538,6 +538,17 @@ public sealed record WireGuardKeyPair(string PublicKey, string PrivateKey)
 
         try
         {
+            // A zero private key means no identity. Do not turn it into a usable scalar.
+            if (CryptographicOperations.FixedTimeEquals(privateBytes, new byte[32]))
+            {
+                throw new CryptographicException("A WireGuard private key cannot be all zeroes.");
+            }
+
+            // Windows expects an already clamped scalar. Apply RFC 7748 section 5
+            // only to the temporary copy so profile exports retain the original key.
+            privateBytes[0] &= 248;
+            privateBytes[31] &= 127;
+            privateBytes[31] |= 64;
             var parameters = new ECParameters
             {
                 Curve = ECCurve.CreateFromFriendlyName("curve25519"),

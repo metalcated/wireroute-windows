@@ -276,44 +276,49 @@
                 </StackPanel>
             </Grid>
 
-            <ScrollViewer x:Name="ProfileDetailPanel" Visibility="Collapsed">
-                <StackPanel MaxWidth="900" HorizontalAlignment="Center" Spacing="16">
+            <ScrollViewer x:Name="ProfileDetailPanel" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
+                <StackPanel MaxWidth="900" Spacing="16">
                     <Border Style="{StaticResource NordicCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
-                            <Grid ColumnSpacing="16">
+                            <Grid ColumnSpacing="16" SizeChanged="ProfileHeader_SizeChanged">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <Border Width="48" Height="48" BorderBrush="{StaticResource NordicAccentBrush}" BorderThickness="3" CornerRadius="24">
                                     <FontIcon HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource NordicAccentBrush}" FontSize="22" Glyph="&#xE909;" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                    <TextBlock x:Name="ProfileNameText" FontFamily="Segoe UI Variable Display" FontSize="26" FontWeight="Bold" />
-                                    <TextBlock x:Name="ProfileStorageStatusText" Foreground="{StaticResource NordicSecondaryTextBrush}" FontSize="13" />
+                                    <TextBlock x:Name="ProfileNameText" FontFamily="Segoe UI Variable Display" FontSize="26" FontWeight="Bold" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="ProfileStorageStatusText" Foreground="{StaticResource NordicSecondaryTextBrush}" FontSize="13" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <Button x:Name="ProfileConnectButton" Grid.Column="2" MinWidth="126" Click="ProfileConnectButton_Click" Content="Activate" Style="{StaticResource NordicAccentButtonStyle}">
-                                    <Button.ContentTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="15" Glyph="&#xE768;" />
-                                                <TextBlock Text="{Binding}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </Button.ContentTemplate>
-                                </Button>
-                                <Button Grid.Column="3" Click="ProfileEditButton_Click" Content="Edit" />
+                                <StackPanel x:Name="ProfileHeaderActions" Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="16">
+                                    <Button x:Name="ProfileConnectButton" MinWidth="126" Click="ProfileConnectButton_Click" Content="Activate" Style="{StaticResource NordicAccentButtonStyle}">
+                                        <Button.ContentTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <FontIcon FontFamily="Segoe Fluent Icons" FontSize="15" Glyph="&#xE768;" />
+                                                    <TextBlock Text="{Binding}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </Button.ContentTemplate>
+                                    </Button>
+                                    <Button Click="ProfileEditButton_Click" Content="Edit" />
+                                </StackPanel>
                             </Grid>
 
                             <Grid ColumnSpacing="18">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="330" />
+                                    <ColumnDefinition Width="*" MaxWidth="330" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Spacing="7">
-                                    <TextBlock FontSize="14" FontWeight="SemiBold" Text="Traffic routing" />
+                                    <TextBlock FontSize="14" FontWeight="SemiBold" Text="Traffic routing" TextWrapping="Wrap" />
                                     <TextBlock x:Name="ProfileRoutingHelpText" Foreground="{StaticResource NordicSecondaryTextBrush}" FontSize="12" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <Grid Grid.Column="1" Height="36" Background="{StaticResource NordicRaisedBrush}" CornerRadius="6" ColumnSpacing="0">

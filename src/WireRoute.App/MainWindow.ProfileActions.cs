@@ -20,6 +20,9 @@ namespace WireRoute.App;
 
 public sealed partial class MainWindow
 {
+    private const string PrivateKeyError =
+        "Windows could not load this profile's private key. Check PrivateKey in the [Interface] section.";
+
     private static readonly IReadOnlyDictionary<string, string> EncryptedDnsProviders =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -72,8 +75,7 @@ public sealed partial class MainWindow
         await ShowProfileEditorAsync(
             selectedProfile,
             selectedProfile.StoredProfile.Configuration,
-            WireGuardKeyPair.FromPrivateKey(
-                WireGuardConfigFormatter.PrivateKey(selectedProfile.Profile!)).PublicKey);
+            selectedProfile.InterfacePublicKey ?? PrivateKeyError);
     }
 
     private async Task ShowProfileEditorAsync(
@@ -126,8 +128,7 @@ public sealed partial class MainWindow
                 var parsed = WireGuardConfigParser.Parse(
                     GetWireGuardConfigurationText(configurationBox),
                     EditorTunnelName());
-                publicKeyText.Text = WireGuardKeyPair.FromPrivateKey(
-                    WireGuardConfigFormatter.PrivateKey(parsed)).PublicKey;
+                publicKeyText.Text = ProfileNavigationItem.TryInterfacePublicKey(parsed) ?? PrivateKeyError;
                 var state = WireGuardPrivateRouteExclusion.Evaluate(parsed);
                 updatingPrivateRouteControl = true;
                 excludePrivateIpsBox.Visibility = state.IsAvailable
@@ -268,6 +269,10 @@ public sealed partial class MainWindow
                             parsed,
                             dnsServersAddedToAllowedIps);
                         parsed = WireGuardConfigParser.Parse(configuration, tunnelName);
+                    }
+                    if (ProfileNavigationItem.TryInterfacePublicKey(parsed) is null)
+                    {
+                        return KeepModalOpen(request!, errorText, PrivateKeyError);
                     }
                     var now = DateTimeOffset.UtcNow;
                     var stored = new WireRouteStoredProfile(
@@ -1249,10 +1254,13 @@ public sealed partial class MainWindow
         {
             return;
         }
-        var keyPair = WireGuardKeyPair.FromPrivateKey(
-            WireGuardConfigFormatter.PrivateKey(selectedProfile.Profile));
+        if (selectedProfile.InterfacePublicKey is not { } publicKey)
+        {
+            await ShowMessageAsync("Public key unavailable", PrivateKeyError);
+            return;
+        }
         await CopySensitiveTextAsync(
-            keyPair.PublicKey,
+            publicKey,
             "Public key copied",
             "The client public key is on the clipboard.");
     }

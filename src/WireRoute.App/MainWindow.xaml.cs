@@ -15,7 +15,6 @@ using WireRoute.App.Models;
 using WireRoute.Core.Manager;
 using WireRoute.Core.Profiles;
 using WireRoute.Core.Routing;
-using WireRoute.RouterOS;
 using WireRoute.Storage;
 
 namespace WireRoute.App;
@@ -320,8 +319,14 @@ public sealed partial class MainWindow : Window
             {
                 ServiceName = tunnelName,
             };
-            await profileStore.SaveAsync(storedProfile);
             var item = new ProfileNavigationItem(storedProfile, profile);
+            if (item.InterfacePublicKey is null)
+            {
+                failures.Add($"{sourceName}: {PrivateKeyError}");
+                return null;
+            }
+
+            await profileStore.SaveAsync(storedProfile);
             Profiles.Add(item);
             await RecordActivityAsync(
                 WireRouteActivityKind.ProfileImported,
@@ -374,6 +379,17 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void ProfileHeader_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        // Use the card's available width in logical pixels, independent of display scaling.
+        var compact = args.NewSize.Width < 400;
+        var header = (Grid)sender;
+        header.RowSpacing = compact ? 12 : 0;
+        Grid.SetRow(ProfileHeaderActions, compact ? 1 : 0);
+        Grid.SetColumn(ProfileHeaderActions, compact ? 0 : 2);
+        Grid.SetColumnSpan(ProfileHeaderActions, compact ? 3 : 1);
+    }
+
     private void ShowProfile(ProfileNavigationItem item, WireGuardProfile profile)
     {
         ProfileEmptyPanel.Visibility = Visibility.Collapsed;
@@ -386,8 +402,7 @@ public sealed partial class MainWindow : Window
         ProfileNameText.Text = item.Name;
         SetProfileManagerControls(item);
         ProfileInterfaceNameText.Text = item.Name;
-        ProfilePublicKeyText.Text = WireGuardKeyPair.FromPrivateKey(
-            WireGuardConfigFormatter.PrivateKey(profile)).PublicKey;
+        ProfilePublicKeyText.Text = item.InterfacePublicKey ?? PrivateKeyError;
         ProfilePeerPublicKeyText.Text = DisplayList(profile.Peers.Select(peer => peer.PublicKey));
         ProfileEndpointText.Text = DisplayList(
             profile.Peers

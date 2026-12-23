@@ -342,6 +342,46 @@ public sealed class RouterOSParityTests
     }
 
     [TestMethod]
+    public void ImportedKeyUsesRfc7748ScalarDecodingWithoutRewritingTheProfile()
+    {
+        // RFC 7748 section 6.1, Alice's X25519 test vector.
+        var input = Convert.FromHexString("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a");
+        var expected = Convert.ToBase64String(
+            Convert.FromHexString("8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a"));
+
+        // Exercise every combination of the five input bits masked by X25519.
+        for (var variant = 0; variant < 32; variant++)
+        {
+            input[0] = (byte)((input[0] & 248) | (variant & 7));
+            input[31] = (byte)((input[31] & 63) | ((variant >> 3) << 6));
+            var encoded = Convert.ToBase64String(input);
+            var profile = WireGuardConfigParser.Parse($"[Interface]\nPrivateKey = {encoded}", "sample");
+            var pair = WireGuardKeyPair.FromPrivateKey(WireGuardConfigFormatter.PrivateKey(profile));
+
+            Assert.AreEqual(expected, pair.PublicKey);
+            Assert.AreEqual(encoded, pair.PrivateKey);
+            Assert.AreEqual(encoded, WireGuardConfigFormatter.PrivateKey(profile));
+        }
+    }
+
+    [TestMethod]
+    public void UnusablePrivateKeysAreRejectedWithoutEchoingInput()
+    {
+        string[] invalidKeys =
+        [
+            "not-base64",
+            Convert.ToBase64String(new byte[31]),
+            Convert.ToBase64String(new byte[32]),
+            Convert.ToBase64String(new byte[33]),
+        ];
+        foreach (var key in invalidKeys)
+        {
+            var error = Assert.ThrowsExactly<CryptographicException>(() => WireGuardKeyPair.FromPrivateKey(key));
+            Assert.IsFalse(error.Message.Contains(key, StringComparison.Ordinal));
+        }
+    }
+
+    [TestMethod]
     public void GeneratedClientConfigurationMatchesMacOsAndParsesAsWireGuard()
     {
         var configuration = new WireGuardClientConfiguration(

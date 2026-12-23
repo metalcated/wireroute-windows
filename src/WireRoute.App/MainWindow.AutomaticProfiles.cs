@@ -117,6 +117,8 @@ public sealed partial class MainWindow
             {
                 if (!localTunnelController.IsAvailable)
                     throw new InvalidOperationException("The native tunnel backend is unavailable.");
+                if (desired.InterfacePublicKey is null)
+                    throw new InvalidOperationException(PrivateKeyError);
                 var parsed = WireGuardConfigParser.Parse(desired.StoredProfile!.Configuration, desired.StoredProfile.TunnelName);
                 if (parsed.Interface.HasHooks)
                     throw new InvalidOperationException("The assigned profile contains blocked script hooks. Edit it before switching.");
